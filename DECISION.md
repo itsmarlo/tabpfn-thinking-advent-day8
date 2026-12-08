@@ -2,8 +2,6 @@
 
 **Result:** On the original held-out Scania truck test set, `micro` Thinking improved TabPFN-4 log-loss by 1.5%, but did **not** catch any more APS failures when the fleet could inspect 5% of trucks. It took 19 times as long and used 9.4 times the API credits. On next-year bike demand, both Thinking variants were slower and less accurate. A random-split gain on house prices disappeared on later sales. The switch should remain **off** for these tested decisions at this effort level.
 
-[Watch the short explainer](explainer.mp4) · [Read the narration](VIDEO_SCRIPT.md)
-
 ![Operational quality versus compute](decision_tradeoff.png)
 
 ## 1. Safety decision: which trucks should be inspected?

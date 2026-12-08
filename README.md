@@ -1,6 +1,6 @@
 # The Thinking Switch: when does TabPFN-4 earn its extra compute?
 
-A reproducible entry for [Prior Labs Advent Day 8](https://platform.priorlabs.ai/advent/day/8). **Start with the [short explainer](explainer.mp4) or the [decision study](DECISION.md)**: original held-out Scania truck failures, future-year bike demand, and house sales under random versus chronological splits. We report prediction quality, wall time, API credits, and the operational choice each model would make.
+A reproducible entry for [Prior Labs Advent Day 8](https://platform.priorlabs.ai/advent/day/8). **Start with the [decision study](DECISION.md)**: original held-out Scania truck failures, future-year bike demand, and house sales under random versus chronological splits. We report prediction quality, wall time, API credits, and the operational choice each model would make.
 
 ![Operational quality versus compute](decision_tradeoff.png)
 
@@ -45,8 +45,6 @@ python benchmark.py --seeds 42 43 44 --effort mini
 ```
 
 Results are written to `results/metrics.csv`, `results/pareto.png`, split indices, and per-operation usage snapshots. `report.py` turns completed pairs into a short table and takeaway in `RESULTS.md` and copies the sanitized `metrics.csv` and `pareto.png` to the project root for publication. The CSV is updated after each successful run, so an interrupted experiment retains completed measurements. If the client changes its usage-summary wording, `api_credits` is blank and the snapshots can be used to calculate the delta manually. The results directory is excluded from Git because usage responses can contain account details.
-
-The [video script](VIDEO_SCRIPT.md) can be recorded in your own voice. `make_video.py` rebuilds the included narrated MP4 on macOS after `pip install -r video-requirements.txt`; it uses the built-in Samantha voice and a bundled ffmpeg binary.
 
 ## How to interpret
 
