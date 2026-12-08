@@ -2,3 +2,5 @@ tabpfn-client>=0.11.2,<1
 scikit-learn>=1.5,<2
 numpy>=1.26,<3
 matplotlib>=3.9,<4
+pandas>=2.2,<3
+pyarrow>=18,<26
