@@ -1,2 +1,0 @@
-Pillow>=12,<14
-imageio-ffmpeg>=0.8,<1
