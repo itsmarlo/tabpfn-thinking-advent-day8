@@ -4,6 +4,8 @@
 
 ![Operational quality versus compute](decision_tradeoff.png)
 
+[Try both decisions in the calculator](https://itsmarlo.github.io/tabpfn-thinking-advent-day8/) · [Watch the silent walkthrough](https://itsmarlo.github.io/tabpfn-thinking-advent-day8/#film)
+
 ## 1. Safety decision: which trucks should be inspected?
 
 The [Scania APS dataset](https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks) contains 170 anonymized sensor features and a rare label for failures related to the air-pressure system. We use its original **60,000 training / 16,000 test** boundary, preserved by [OpenML 41138](https://www.openml.org/d/41138), with 375 APS failures in the untouched test set. Both models receive the same rows and features. Thinking optimizes `log_loss` with `micro` effort. We report the dataset's published cost of **10 units per false alarm and 500 per missed APS failure**, plus a fixed inspection-capacity decision. The probability threshold `10/(10+500)` is set from that cost ratio before viewing test labels; it is not tuned on the test set.
@@ -19,6 +21,18 @@ The [Scania APS dataset](https://archive.ics.uci.edu/dataset/421/aps+failure+at+
 | API credits ↓ | 33,391 | 313,982 | 9.4× more |
 
 At a 5% inspection budget, the extra compute catches **zero** additional failures. Under the source's cost matrix, it avoids only two false alarms. API credits and the source's cost units are different units, so these numbers alone cannot establish a monetary payoff. A break-even decision would require the fleet's actual value per cost unit and the actual price of API credits.
+
+### Does the result depend on capacity?
+
+| Inspection slots | Standard catches | Thinking catches | Net change |
+| --- | ---: | ---: | ---: |
+| 160 (1%) | 160 | 160 | 0 |
+| 800 (5%) | 372 | 372 | 0 |
+| 1,600 (10%) | 374 | 373 | −1 |
+
+At 1% both models fill every slot with a true failure. At 10% standard finds one more. Equal counts can hide different individual misses. These three cuts come from the same test set and do not resolve unmeasured capacities. [Recorded counts](observations.json)
+
+The 19.1× figure covers one fit and one prediction batch. Fitting took 8.1 versus 339.5 seconds and prediction took 12.5 versus 53.8 seconds. Reusing the fit would change the comparison.
 
 A separate stratified random split looked more favorable: Thinking caught 339 rather than 337 of 344 failures at a 5% inspection budget, while log-loss fell from 0.01191 to 0.01177. The disagreement is why the original held-out test is the headline result. The random split should not be used to claim a reliable two-failure gain.
 
@@ -46,6 +60,12 @@ The [King County house sales dataset](https://www.openml.org/d/42731) has 21,613
 | Later sales | $104,752 | $104,843 | 3.0 s | 242.1 s | 12,000 → 179,108 |
 
 The 1.6% random-split RMSE gain does not carry over to later sales. The later-sales loss is small, so this is not evidence that Thinking is generally worse on homes; it is evidence that the measured random-split gain does not justify this extra compute for the tested deployment setting.
+
+## 4. When a pilot could pay off
+
+Imagine reading handwritten digits on parcel labels overnight. On the [digits benchmark](metrics.csv), each split tests 450 digits. Standard made 2, 0 and 1 mistakes on seeds 42–44. Thinking made 1, 0 and 0. Across the three runs, that is **two fewer errors for 87,375 extra credits and 186.1 extra seconds**.
+
+If the extra time fits the overnight window, the observed break-even budget is **43,687.5 credits per net error avoided**. At 30,000 credits per error, keep standard. At 50,000, a pilot clears the illustrative budget. The splits overlap and the result depends on just two net errors. This is a benchmark, and parcel labels are a proposed application. Before switching, test fresh batches grouped by writer and measure actual misrouted parcels and review costs.
 
 ## Decision rule
 

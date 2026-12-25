@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Thinking Switch · TabPFN-4</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5%;max-width:1080px;background:#0c1220;color:#edf3ff;font:17px/1.5 system-ui}a,b,output,small{color:#70dec5}nav,section,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}nav,small{font:14px monospace;letter-spacing:1px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.05em;line-height:1.04;margin:52px 0 16px}p{color:#becde1;max-width:72ch}section{align-items:stretch;margin:32px 0}article{flex:1 1 350px;background:#142034;padding:26px;border-radius:16px;border:1px solid #293e57}h2{font-size:24px;line-height:1.2}input{width:100%;accent-color:#70dec5;margin:18px 0}button{border:1px solid #638299;border-radius:7px;background:transparent;color:inherit;padding:10px 20px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#70dec5;color:#0c1220}table{width:100%;margin:24px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;font-size:15px;padding:9px 0;border-bottom:1px solid #31445c}th:first-child{text-align:left}video{width:100%;border-radius:12px;border:1px solid #31445c}summary{cursor:pointer;color:#70dec5}details{margin:24px 0}output{font-weight:bold}footer{margin:35px 0}
+</style>
+<nav><small>ADVENT / DAY 08</small><a href="#film">Watch the silent demo ↓</a><a href="https://github.com/itsmarlo/tabpfn-thinking-advent-day8/blob/main/DECISION.md">Read the study ↗</a></nav>
+<h1>The Thinking Switch</h1>
+<p>When does TabPFN-4 earn its extra compute? Try two decisions using recorded standard and micro Thinking runs. No API calls or sign-in.</p>
+<section><article><small>01 / SCANIA TRUCKS</small><h2>How many can you inspect?</h2>
+<p>Select a share of the 16,000 trucks in the original test set.</p>
+<div class="row" role="group" aria-label="Inspection capacity"><button>1%</button><button>5%</button><button>10%</button></div>
+<div aria-live="polite" id="fleet"></div>
+<p>Thinking improved log-loss by 1.5%. At these capacities it never caught more failures.</p></article>
+<article><small>02 / HANDWRITTEN DIGITS</small><h2>What is one error worth?</h2>
+<label for="cap">Maximum extra credits per avoided error</label>
+<input id="cap" type="range" min="0" max="100000" step="1000" value="50000">
+<div class="row"><span>0</span><output id="value" for="cap"></output><span>100,000</span></div>
+<div id="digit"></div><output id="answer" aria-live="polite"></output>
+<p>Allow 186 extra seconds across three runs. Test splits overlap, so check the gain on fresh data before deploying.</p></article></section>
+<details><summary>How are these decisions calculated?</summary>
+<p>The truck comparison ranks risk and counts actual failures among the highest scores. Only measured capacities are available. Time includes fitting and prediction. A separate flexible threshold saved two false alarms, worth 20 dataset cost units. Those units have no supplied exchange rate to API credits.</p>
+<p>For digits, count errors on 450 examples per seed (42–44). Standard made 2, 0 and 1 errors. Thinking made 1, 0 and 0. Divide the extra credits by the net reduction in errors. The slider represents your willingness to spend, assuming time is acceptable. A pilot still needs separate validation.</p></details>
+<h2 id="film">Marzipan’s inspection budget</h2><p>Two minutes · Silent walkthrough with on-screen text</p>
+<video controls playsinline preload="metadata" src="switch.mp4" aria-label="Silent Day 8 decision study"></video>
+<footer><a href="https://github.com/itsmarlo/tabpfn-thinking-advent-day8">Source, data and reproduction steps ↗</a></footer>
+<script src="data.js"></script>
+<script>
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
+const buttons=[...document.querySelectorAll('button')];
+function table(rows){
+ return '<table><tr><th>Measure</th><th>Standard</th><th>Thinking</th></tr>'+rows.map(([name,a,b])=>'<tr><th>'+name+'</th><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td></tr>').join('')+'</table>';
+}
+function inspect(p){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.textContent===p+'%'));
+ const [a,b]=study.caught[p];
+ el('fleet').innerHTML=table([['Caught / '+study.failures,a,b],['Seconds',...study.seconds],['Credits',...study.credits]])+
+ '<b>Keep standard for '+fmt(p*study.trucks/100)+' inspections.</b> '+(a===b?'Both catch the same number.':'Standard catches one more failure.');
+}
+buttons.forEach(b=>b.onclick=()=>inspect(parseInt(b.textContent)));inspect(5);
+const errors=mode=>Object.values(study.digits).reduce((s,r)=>s+r[mode],0);
+const off=errors('off'),on=errors('micro'),threshold=study.digitCredits/(off-on);
+el('digit').innerHTML=table([['Total errors',off,on]])+'<p>'+fmt(study.digitCredits)+' extra credits ÷ '+(off-on)+' fewer errors = <b>'+fmt(threshold)+'</b> credits per net error avoided.</p>';
+function change(){
+ const v=Number(el('cap').value);el('value').value=fmt(v)+' credits';
+ el('answer').value=v>=threshold?'Within budget. Pilot Thinking.':'Over budget. Keep standard.';
+}
+el('cap').oninput=change;change();
+</script></html>

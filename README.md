@@ -1,6 +1,14 @@
 # The Thinking Switch: when does TabPFN-4 earn its extra compute?
 
-A reproducible entry for [Prior Labs Advent Day 8](https://platform.priorlabs.ai/advent/day/8). **Start with the [decision study](DECISION.md)**: original held-out Scania truck failures, future-year bike demand, and house sales under random versus chronological splits. We report prediction quality, wall time, API credits, and the operational choice each model would make.
+[Try the calculator](https://itsmarlo.github.io/tabpfn-thinking-advent-day8/) · [Watch the two-minute silent walkthrough](https://itsmarlo.github.io/tabpfn-thinking-advent-day8/#film) · [Read the evidence](DECISION.md) · [Day 8 challenge](https://platform.priorlabs.ai/advent/day/8)
+
+Marzipan has 800 inspection slots for 16,000 trucks. Should she spend 280,591 extra API credits on Thinking? **Both models catch 372 of 375 failures.** Thinking improves log-loss by 1.5%, yet catches no more failures at any of the three measured capacities.
+
+For handwritten digits, Thinking makes **two fewer errors across three runs**. The calculator shows what each avoided error would have to be worth. Try changing the budget from 30,000 to 50,000 credits. These are illustrative budgets. The measured gain is small and needs independent validation.
+
+## Replay without an API token
+
+Open `docs/index.html` locally or run `python3 switch.py` from the repository. Both use recorded results. Run `python3 switch.py --export` to refresh the calculator from [observations.json](observations.json) and [metrics.csv](metrics.csv). The silent film presents the original measurements.
 
 ![Operational quality versus compute](decision_tradeoff.png)
 
@@ -20,9 +28,9 @@ These are deliberately small datasets with different tasks and feature counts. T
 
 Each pair uses a 75/25 split (`random_state=42` by default), stratified for classification. `micro` Thinking limits fitting to at most five minutes; the actual elapsed time can be longer due to upload and queueing. Accuracy, balanced accuracy, or RMSE and full fit/prediction wall times are saved. The binary case also measures ROC AUC from predicted probabilities. The script records the change in API credits reported before and after each run; this can include other account activity during a run, so check it against the [Prior Labs usage meter](https://docs.priorlabs.ai/api/metering). Standard predictions and Thinking fits draw from the same token budget. The snapshots remain in ignored `results/` and should be reviewed before publishing.
 
-## Run
+## Rerun the experiments with API credits
 
-Use Python 3.11–3.13 and a Prior Labs API token. Never commit the token. The operational experiments use public [OpenML 41138](https://www.openml.org/d/41138) and [OpenML 42712](https://www.openml.org/d/42712), cached under ignored `results/`.
+Use Python 3.11–3.13 and a Prior Labs API token. Never commit the token. The operational experiments use public [OpenML 41138](https://www.openml.org/d/41138), [OpenML 42712](https://www.openml.org/d/42712) and [OpenML 42731](https://www.openml.org/d/42731), cached under ignored `results/`.
 
 ```bash
 python3 -m venv .venv
@@ -32,17 +40,15 @@ export TABPFN_TOKEN='your-token'
 python benchmark.py --seeds 42 43 44
 python report.py
 python aps_experiment.py --split official --effort micro
+python aps_experiment.py --split random --seed 42 --output results/aps
 python bike_experiment.py
 python house_experiment.py --split random
 python house_experiment.py --split future
 python decision_figure.py
+python switch.py --export
 ```
 
-To repeat with more held-out splits (completed runs are reused):
-
-```bash
-python benchmark.py --seeds 42 43 44 --effort mini
-```
+Use a fresh results directory when changing effort levels to avoid mixing cached runs.
 
 Results are written to `results/metrics.csv`, `results/pareto.png`, split indices, and per-operation usage snapshots. `report.py` turns completed pairs into a short table and takeaway in `RESULTS.md` and copies the sanitized `metrics.csv` and `pareto.png` to the project root for publication. The CSV is updated after each successful run, so an interrupted experiment retains completed measurements. If the client changes its usage-summary wording, `api_credits` is blank and the snapshots can be used to calculate the delta manually. The results directory is excluded from Git because usage responses can contain account details.
 
